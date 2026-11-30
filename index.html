@@ -23,37 +23,45 @@
                 <span class="user-role" id="userRole">普通用户</span>
                 <span class="user-region" id="userRegion" style="margin-left:12px;font-size:13px;color:#64748b;background:#f1f4f9;padding:2px 10px;border-radius:12px;">📍 加载中...</span>
             </span>
-            <a class="btn btn-special-work" id="specialWorkPermitBtn"
-               href="https://zypbb.ggff.net/" target="_blank" rel="noopener noreferrer"
-               style="display:none;">特殊作业报备</a>
-            <button class="btn btn-logout" id="logoutBtn">退出</button>
+            <div class="header-actions">
+                <a class="btn btn-special-work" id="specialWorkPermitBtn"
+                   href="https://zypbb.ggff.net/" target="_blank" rel="noopener noreferrer"
+                   style="display:none;">特殊作业报备</a>
+                <button class="btn btn-logout" id="logoutBtn">退出</button>
+            </div>
         </div>
     </header>
 
     <!-- ============================================================ -->
     <!-- 统计栏 -->
     <!-- ============================================================ -->
-    <div class="stats-bar">
-        <div class="stats-item">
-            <span class="stats-label">📅</span>
-            <span class="stats-value" id="currentMonth">2026年9月</span>
-        </div>
-        <div class="stats-item">
-            <span class="stats-label">本月总运行</span>
-            <span class="stats-value" id="totalHours">0 小时</span>
-        </div>
-        <div class="stats-item">
-            <span class="stats-label">运行中</span>
-            <span class="stats-value" id="runningCount">0 台</span>
-        </div>
-        <div class="stats-item" id="regionFilterWrapper" style="display:none;">
-            <span class="stats-label">📍 区域</span>
-            <select id="regionFilter" style="padding:4px 8px;border-radius:6px;border:1px solid #d1d5db;font-size:14px;background:#fff;cursor:pointer;">
-                <option value="all">全部</option>
-            </select>
-        </div>
-        <div style="margin-left:auto;">
-            <button class="btn btn-export" id="exportExcelBtn">📥 导出 Excel</button>
+    <button class="stats-peek" id="statsToggle" type="button" aria-expanded="false" aria-controls="statsCollapse">
+        <span class="stats-peek-summary">本月 <strong id="summaryTotalHours">0</strong> 小时<span class="stats-peek-divider">·</span><span><span class="stats-peek-dot"></span><span id="summaryRunningCount">0</span> 台运行中</span></span>
+        <span class="stats-toggle-label"><span id="statsToggleText">展开</span><span class="stats-chevron" aria-hidden="true"></span></span>
+    </button>
+    <div class="stats-collapse is-collapsed" id="statsCollapse">
+        <div class="stats-bar">
+            <div class="stats-item">
+                <span class="stats-label">📅</span>
+                <span class="stats-value" id="currentMonth">2026年9月</span>
+            </div>
+            <div class="stats-item">
+                <span class="stats-label">本月总运行</span>
+                <span class="stats-value" id="totalHours">0 小时</span>
+            </div>
+            <div class="stats-item">
+                <span class="stats-label">运行中</span>
+                <span class="stats-value" id="runningCount">0 台</span>
+            </div>
+            <div class="stats-item" id="regionFilterWrapper" style="display:none;">
+                <span class="stats-label">📍 区域</span>
+                <select id="regionFilter" style="padding:4px 8px;border-radius:6px;border:1px solid #d1d5db;font-size:14px;background:#fff;cursor:pointer;">
+                    <option value="all">全部</option>
+                </select>
+            </div>
+            <div class="stats-export" style="margin-left:auto;">
+                <button class="btn btn-export" id="exportExcelBtn">📥 导出 Excel</button>
+            </div>
         </div>
     </div>
 
@@ -139,6 +147,41 @@
         </div>
         <div id="operationsList"></div>
     </div>
+
+    <!-- ============================================================ -->
+    <!-- 移动端统计栏：默认收起，点击展开，滑动页面自动收起 -->
+    <!-- ============================================================ -->
+    <script>
+        (function() {
+            const mobileQuery = window.matchMedia('(max-width: 639px)');
+            if (!mobileQuery.matches) return;
+
+            const collapse = document.getElementById('statsCollapse');
+            const toggle = document.getElementById('statsToggle');
+            const toggleText = document.getElementById('statsToggleText');
+            if (!collapse || !toggle || !toggleText) return;
+
+            const setOpen = (open) => {
+                collapse.classList.toggle('is-collapsed', !open);
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                toggleText.textContent = open ? '收起' : '展开';
+            };
+
+            toggle.addEventListener('click', function() {
+                setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+            });
+
+            let scheduled = false;
+            window.addEventListener('scroll', function() {
+                if (scheduled) return;
+                scheduled = true;
+                setTimeout(function() {
+                    if (window.scrollY > 24) setOpen(false);
+                    scheduled = false;
+                }, 0);
+            }, { passive: true });
+        })();
+    </script>
 
     <!-- ============================================================ -->
     <!-- 内联脚本：强制从 localStorage 恢复用户信息 + 折叠功能 -->
@@ -429,9 +472,14 @@
         function updateStatsBar() {
             const devices = window.__devices || [];
             const running = devices.filter(d => d.status === 1 && !d.is_deleted).length;
-            runningCount.textContent = `${running} 台`;
             const total = window.__statTotalHours || 0;
+            runningCount.textContent = `${running} 台`;
             totalHours.textContent = `${total} 小时`;
+
+            const summaryRunning = document.getElementById('summaryRunningCount');
+            const summaryTotal = document.getElementById('summaryTotalHours');
+            if (summaryRunning) summaryRunning.textContent = running;
+            if (summaryTotal) summaryTotal.textContent = total;
         }
 
         // ============================================================
