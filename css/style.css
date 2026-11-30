@@ -322,6 +322,23 @@ body.login-page {
     color: var(--primary);
 }
 
+.btn-special-work {
+    padding: 6px 14px;
+    border-radius: var(--radius);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: #fff;
+    background: var(--primary);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all var(--transition);
+}
+
+.btn-special-work:hover {
+    background: var(--primary-dark);
+    color: #fff;
+}
+
 .btn-logout {
     padding: 6px 14px;
     border-radius: var(--radius);

@@ -23,6 +23,9 @@
                 <span class="user-role" id="userRole">普通用户</span>
                 <span class="user-region" id="userRegion" style="margin-left:12px;font-size:13px;color:#64748b;background:#f1f4f9;padding:2px 10px;border-radius:12px;">📍 加载中...</span>
             </span>
+            <a class="btn btn-special-work" id="specialWorkPermitBtn"
+               href="https://zypbb.ggff.net/" target="_blank" rel="noopener noreferrer"
+               style="display:none;">特殊作业报备</a>
             <button class="btn btn-logout" id="logoutBtn">退出</button>
         </div>
     </header>
@@ -155,6 +158,7 @@
                 const roleEl = document.getElementById('userRole');
                 const regionEl = document.getElementById('userRegion');
                 const adminBtn = document.getElementById('adminEntryBtn');
+                const specialWorkPermitBtn = document.getElementById('specialWorkPermitBtn');
                 if (nameEl) {
                     nameEl.textContent = user.nickname || user.username;
                 }
@@ -170,6 +174,9 @@
                 }
                 if (adminBtn && user.role === 'admin') {
                     adminBtn.style.display = 'inline-block';
+                }
+                if (specialWorkPermitBtn) {
+                    specialWorkPermitBtn.style.display = user.role === 'admin' ? 'inline-block' : 'none';
                 }
                 window.__currentUser = user;
                 console.log('[Index] ✅ 用户信息恢复成功');
@@ -257,6 +264,7 @@
         const userName = $('#userName');
         const userRole = $('#userRole');
         const userRegion = $('#userRegion');
+        const specialWorkPermitBtn = $('#specialWorkPermitBtn');
         const logoutBtn = $('#logoutBtn');
         const currentMonth = $('#currentMonth');
         const totalHours = $('#totalHours');
@@ -304,10 +312,13 @@
             // 2. 管理员入口控制
             if (currentUser.role === 'admin') {
                 adminEntryBtn.style.display = 'inline-block';
+                if (specialWorkPermitBtn) specialWorkPermitBtn.style.display = 'inline-block';
                 // 管理员显示区域筛选
                 regionFilterWrapper.style.display = 'flex';
                 await loadRegionOptions();
             } else {
+                adminEntryBtn.style.display = 'none';
+                if (specialWorkPermitBtn) specialWorkPermitBtn.style.display = 'none';
                 regionFilterWrapper.style.display = 'none';
             }
 
@@ -407,6 +418,9 @@
             }
             const regionName = user.region_name || (user.role === 'admin' ? '全部区域' : '未分配');
             userRegion.textContent = `📍 ${regionName}`;
+            if (specialWorkPermitBtn) {
+                specialWorkPermitBtn.style.display = user.role === 'admin' ? 'inline-block' : 'none';
+            }
         }
 
         // ============================================================

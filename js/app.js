@@ -49,10 +49,14 @@ export async function initApp() {
         window.__currentUser = user;
         renderUserInfo(user);
 
-        // 管理员入口控制
+        // 管理员专属入口控制
         const adminBtn = document.getElementById('adminEntryBtn');
         if (adminBtn) {
             adminBtn.style.display = user.role === 'admin' ? 'inline-block' : 'none';
+        }
+        const specialWorkPermitBtn = document.getElementById('specialWorkPermitBtn');
+        if (specialWorkPermitBtn) {
+            specialWorkPermitBtn.style.display = user.role === 'admin' ? 'inline-block' : 'none';
         }
 
         console.log('[App] 用户:', user.username, '角色:', user.role);
